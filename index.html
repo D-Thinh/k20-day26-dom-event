@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>DOM Events</title>
+
+        <link rel="stylesheet" href="./assets/css/reset.css" />
+        <link rel="stylesheet" href="./assets/css/style.css" />
+    </head>
+    <body>
+        <div class="app-shell">
+            <!-- ============ TABS (khung ngoài cùng) ============ -->
+            <div class="tabs-header" id="tabs-header" role="tablist">
+                <button class="tab-btn active" data-tab="todo">Todo App</button>
+                <button class="tab-btn" data-tab="slideshow">Slideshow</button>
+                <button class="tab-btn" data-tab="spec">
+                    Thông số kỹ thuật
+                </button>
+                <button class="tab-btn" data-tab="comment">Bình luận</button>
+            </div>
+
+            <div class="tabs-content" id="tabs-container" tabindex="0">
+                <!-- TAB 1: TODO APP -->
+                <div class="tab-panel active" data-panel="todo">
+                    <div class="todo-app">
+                        <!-- Khu vực thêm todo -->
+                        <div class="todo-input-wrapper">
+                            <input
+                                type="text"
+                                id="todo-input"
+                                placeholder="Nhập việc cần làm..."
+                            />
+                            <button id="add-btn">Thêm</button>
+                        </div>
+                        <p class="error-message" id="input-error"></p>
+
+                        <!-- Bộ lọc -->
+                        <div class="todo-filters">
+                            <button class="filter-btn active" data-filter="all">
+                                Tất cả
+                            </button>
+                            <button class="filter-btn" data-filter="active">
+                                Chưa hoàn thành
+                            </button>
+                            <button class="filter-btn" data-filter="completed">
+                                Hoàn thành
+                            </button>
+                        </div>
+
+                        <!-- Danh sách todo: nơi gán event delegation -->
+                        <ul class="todo-list" id="todo-list">
+                            <!-- <li class="todo-item" data-id="...">
+                   <input type="checkbox" class="todo-checkbox" />
+                   <span class="todo-text">Nội dung</span>
+                   <button class="delete-btn">Xoá</button>
+                 </li> -->
+                        </ul>
+                        <p class="empty-message" id="empty-message" hidden>
+                            Không có todo nào
+                        </p>
+
+                        <!-- Footer -->
+                        <div class="todo-footer">
+                            <span id="todo-count">0/0 mục đã hoàn thành</span>
+                            <button id="clear-completed-btn" hidden>
+                                Xoá tất cả
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 2: SLIDESHOW -->
+                <div class="tab-panel" data-panel="slideshow">
+                    <div class="slideshow" id="slideshow" tabindex="0">
+                        <div class="slider-viewport">
+                            <div class="slide-counter" id="slide-counter">
+                                1 / 5
+                            </div>
+
+                            <!-- Track chứa ảnh, JS sẽ tự thêm clone đầu/cuối vào đây -->
+                            <div class="slider-track" id="slider-track"></div>
+
+                            <button
+                                class="slider-btn prev-btn"
+                                id="prev-btn"
+                                aria-label="Previous"
+                            >
+                                &#10094;
+                            </button>
+                            <button
+                                class="slider-btn next-btn"
+                                id="next-btn"
+                                aria-label="Next"
+                            >
+                                &#10095;
+                            </button>
+                        </div>
+
+                        <!-- Dots, JS sẽ tự sinh theo số lượng ảnh -->
+                        <div class="slider-dots" id="slider-dots"></div>
+                    </div>
+                </div>
+
+                <!-- TAB 3: THÔNG SỐ KỸ THUẬT (nội dung dạng list) -->
+                <div class="tab-panel" data-panel="spec">
+                    <ul class="content-list">
+                        <li><span>Nhãn</span><span>Giá trị</span></li>
+                    </ul>
+                </div>
+
+                <!-- TAB 4: BÌNH LUẬN (nội dung dạng code) -->
+                <div class="tab-panel" data-panel="comment">
+                    <pre class="code-block"><code>// code mẫu ở đây</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <script src="./assets/js/script.js"></script>
+    </body>
+</html>
