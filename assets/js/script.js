@@ -1,165 +1,249 @@
 const $ = document.querySelector.bind(document);
 const $$ = document.querySelectorAll.bind(document);
 
+// ==================== 1. TABS LOGIC ====================
 const tabHeader = $(".tabs-header");
+let activeTab = $(".tab-btn.active");
+let activePanel = $(".tab-panel.active");
 
-// Tab active
-tabHeader.addEventListener("click", function (e) {
-    const tabHeaderItem = e.target.closest(".tab-btn");
-    if (!tabHeaderItem) return;
+tabHeader.addEventListener("click", (e) => {
+    const clickedTab = e.target.closest(".tab-btn");
+    if (!clickedTab || clickedTab === activeTab) return;
 
-    const tabHeaderItems = $$(".tab-btn");
-    tabHeaderItems.forEach((item) => {
-        item.classList.remove("active");
-    });
+    if (activeTab) activeTab.classList.remove("active");
+    if (activePanel) activePanel.classList.remove("active");
 
-    const tabPanel = $$(".tab-panel");
-    tabPanel.forEach((item) => item.classList.remove("active"));
-    tabPanel.forEach((item) => {
-        if (item.dataset.panel === tabHeaderItem.dataset.tab) {
-            item.classList.add("active");
-        }
-    });
+    activeTab = clickedTab;
+    activeTab.classList.add("active");
 
-    tabHeaderItem.classList.add("active");
+    const panelId = activeTab.dataset.tab;
+    activePanel = $(`.tab-panel[data-panel="${panelId}"]`);
+    if (activePanel) activePanel.classList.add("active");
 });
 
-// Todo List
+// ==================== 2. TODO LIST LOGIC ====================
 const todoList = $("#todo-list");
-const addTodo = $("#add-btn");
+const addTodoBtn = $("#add-btn");
 const todoCount = $("#todo-count");
 const inputError = $("#input-error");
 const dataInput = $("#todo-input");
+const todoFilter = $("#todo-filters");
 
-let clickTimer = null; // handel click vs dbclick
+let clickTimer = null;
+let idCounter = 1;
+let todos = [];
 
-dataInput.addEventListener("keydown", function (e) {
-    if (e.key === "Enter") {
-        addTodo.click();
+// Render
+function renderTodoList(listTodo) {
+    todoList.innerHTML = "";
+
+    if (listTodo.length === 0) {
+        updateTodoCount();
+        return;
     }
-});
 
-addTodo.onclick = function () {
-    const data = $("#todo-input");
-    if (data.value.trim() === "") {
-        inputError.innerHTML = "Vui lòng nhập nội dung todo!";
-    } else {
-        inputError.innerHTML = "";
-        todoList.appendChild(createTodoItem(data.value));
-        data.value = "";
-    }
+    const fragment = document.createDocumentFragment();
+
+    listTodo.forEach((todo) => {
+        const todoItem = document.createElement("li");
+        todoItem.className = "todo--item";
+        todoItem.dataset.id = todo.id;
+        if (todo.isCompleted) {
+            todoItem.classList.add("completed");
+        }
+
+        todoItem.innerHTML = `
+            <div class="todo-content">
+                <input type="text" class="todo-text" readonly>
+                <p class="update-message"></p>
+            </div>
+            <button class="delete-btn">Xóa</button>
+        `;
+
+        const todoText = todoItem.querySelector(".todo-text");
+        todoText.value = todo.text;
+        fragment.appendChild(todoItem);
+    });
+    todoList.appendChild(fragment);
     updateTodoCount();
-};
-
-function createTodoItem(text) {
-    const todoItem = document.createElement("li");
-    todoItem.className = "todo--item";
-    // todoItem.dataset.isDelete = false;
-    const todoContent = document.createElement("div");
-    todoContent.className = "todo-content";
-
-    const todoText = document.createElement("input");
-    todoText.value = text;
-    todoText.className = "todo-text";
-
-    todoText.readOnly = true;
-    todoContent.appendChild(todoText);
-    const todoButton = document.createElement("button");
-    todoButton.className = "delete-btn";
-    todoButton.textContent = "Xóa";
-
-    todoItem.append(todoContent, todoButton);
-    updateTodoCount();
-    return todoItem;
 }
 
 function updateTodoCount() {
-    const todoCount_Done = $$(".completed");
-    todoCount.textContent = `${todoCount_Done.length}\/${todoList.childElementCount} mục đã hoàn thành`;
+    const doneCount = todos.filter((t) => t.isCompleted).length;
+    const totalCount = todos.length;
+    todoCount.textContent = `${doneCount}/${totalCount} mục đã hoàn thành`;
 }
 
-todoList.addEventListener("click", function (e) {
-    if (e.target.closest(".delete-btn")) {
-        if (confirm("Xóa todo!")) {
-            todoList.removeChild(e.target.closest(".todo--item"));
-            updateTodoCount();
-        }
-    }
-    const item = e.target.closest(".todo--item");
+function findTodoIndexById(id) {
+    return todos.findIndex((todo) => todo.id === Number(id));
+}
 
-    if (item) {
-        const input = e.target.closest(".todo-text");
-        if (input && !input.readOnly) {
-            return;
-        }
-        clearTimeout(clickTimer);
-        clickTimer = setTimeout(() => {
-            item.classList.toggle("completed");
-            updateTodoCount();
-        }, 250);
+function getTodoIdFromElement(element) {
+    const todoItem = element.closest(".todo--item");
+    return todoItem ? todoItem.dataset.id : null;
+}
+
+function addTodo() {
+    const value = dataInput.value.trim();
+    if (value === "") {
+        inputError.textContent = "Vui lòng nhập nội dung todo!";
+        return;
     }
+
+    inputError.textContent = "";
+    const newTodo = {
+        id: idCounter++,
+        text: value,
+        isCompleted: false,
+    };
+    todos.push(newTodo);
+    renderTodoList(todos);
+    dataInput.value = "";
+}
+
+addTodoBtn.addEventListener("click", addTodo);
+
+dataInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") addTodo();
 });
 
-todoList.addEventListener("dblclick", function (e) {
-    console.log(e.target);
-    if (e.target.closest(".todo-text")) {
-        clearTimeout(clickTimer);
-        const todoText = e.target.closest(".todo-text");
-        todoText.dataset.oldValue = todoText.value;
-        todoText.readOnly = false;
-        todoText.focus();
-        const len = todoText.value.length;
-        todoText.setSelectionRange(len, len);
+todoList.addEventListener("click", (e) => {
+    const deleteBtn = e.target.closest(".delete-btn");
+    if (deleteBtn) {
+        if (confirm("Xóa todo!")) {
+            const id = getTodoIdFromElement(deleteBtn);
+            const index = findTodoIndexById(id);
+            if (index !== -1) {
+                todos.splice(index, 1);
+                renderTodoList(todos);
+            }
+        }
+        return;
     }
+
+    const todoItem = e.target.closest(".todo--item");
+    if (!todoItem) return;
+
+    const todoText = todoItem.querySelector(".todo-text");
+    if (todoText && !todoText.readOnly) return;
+
+    clearTimeout(clickTimer);
+    clickTimer = setTimeout(() => {
+        const id = getTodoIdFromElement(todoItem);
+        const index = findTodoIndexById(id);
+        if (index !== -1) {
+            todos[index].isCompleted = !todos[index].isCompleted;
+            todoItem.classList.toggle("completed");
+            updateTodoCount();
+        }
+    }, 250);
+});
+
+function saveTodoText(todoText) {
+    const todoContent = todoText.closest(".todo-content");
+    const updateMessage = todoContent.querySelector(".update-message");
+    const id = getTodoIdFromElement(todoText);
+    const index = findTodoIndexById(id);
+
+    if (todoText.value.trim() === "") {
+        if (updateMessage)
+            updateMessage.textContent = "Vui lòng nhập nội dung todo!";
+        setTimeout(() => {
+            todoText.focus();
+            todoText.setSelectionRange(
+                todoText.value.length,
+                todoText.value.length,
+            );
+        }, 0);
+        return false;
+    }
+
+    if (index !== -1) {
+        todos[index].text = todoText.value;
+    }
+
+    todoText.readOnly = true;
+    if (updateMessage) updateMessage.textContent = "";
+    todoText.blur();
+    return true;
+}
+
+function cancelTodoText(todoText) {
+    const id = getTodoIdFromElement(todoText);
+    const index = findTodoIndexById(id);
+
+    if (index !== -1) {
+        todoText.value = todos[index].text;
+    }
+
+    todoText.readOnly = true;
+    const updateMessage = todoText
+        .closest(".todo-content")
+        .querySelector(".update-message");
+    if (updateMessage) updateMessage.textContent = "";
+    todoText.blur();
+}
+
+todoList.addEventListener("dblclick", (e) => {
+    const todoText = e.target.closest(".todo-text");
+    if (!todoText) return;
+
+    clearTimeout(clickTimer);
+
+    todoText.readOnly = false;
+    todoText.focus();
+    todoText.setSelectionRange(todoText.value.length, todoText.value.length);
 });
 
 todoList.addEventListener(
     "blur",
-    function (e) {
+    (e) => {
         const todoText = e.target.closest(".todo-text");
-        if (!todoText) return;
-
-        todoText.readOnly = true;
+        if (!todoText || todoText.readOnly) return;
+        saveTodoText(todoText);
     },
     true,
 );
 
-todoList.addEventListener("keydown", function (e) {
-    console.log(e.target);
+todoList.addEventListener("keydown", (e) => {
     const todoText = e.target.closest(".todo-text");
-    const curentValue = todoText.value;
-    if (!todoText) {
-        return;
-    }
-    console.log(e.key);
+    if (!todoText || todoText.readOnly) return;
 
-    if (e.key == "Enter") {
+    if (e.key === "Enter") {
         e.preventDefault();
-        if (todoText.value.trim() === "") {
-            console.log("1233");
-            const todoContent = e.target.closest(".todo-content");
-            const errorItem = document.createElement("p");
-            errorItem.classList = "update-message";
-            errorItem.innerHTML = "Vui lòng nhập nội dung todo!";
-            todoContent.appendChild(errorItem);
-            todoText.focus();
-        } else {
-            todoText.readOnly = true;
-            todoText.blur();
-        }
-    }
-    if (e.key == "Escape") {
+        saveTodoText(todoText);
+    } else if (e.key === "Escape") {
         e.preventDefault();
-        todoText.value = todoText.dataset.oldValue;
-        todoText.readOnly = true;
-        todoText.blur();
+        cancelTodoText(todoText);
     }
 });
 
-todoList.addEventListener("input", function (e) {
-    const input = e.target.closest(".todo-text");
-    if (input.value.trim() !== "") {
-        const input = e.target.closest(".update-message");
-        input.innerHTML = "";
+todoList.addEventListener("input", (e) => {
+    const todoText = e.target.closest(".todo-text");
+    if (!todoText) return;
+
+    if (todoText.value.trim() !== "") {
+        const updateMessage = todoText
+            .closest(".todo-content")
+            .querySelector(".update-message");
+        if (updateMessage) updateMessage.textContent = "";
     }
+});
+renderTodoList(todos);
+
+todoFilter.addEventListener("click", (e) => {
+    const filterBts = $$(".filter-btn");
+    filterBts.forEach((item) => item.classList.remove("active"));
+
+    const btnAction = e.target.closest(".filter-btn");
+    const filter = btnAction.dataset.filter;
+
+    const filteredTodos =
+        filter === "active"
+            ? todos.filter((todo) => !todo.isCompleted)
+            : filter === "completed"
+              ? todos.filter((todo) => todo.isCompleted)
+              : todos;
+
+    renderTodoList(filteredTodos);
 });

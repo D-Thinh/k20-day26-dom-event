@@ -10,7 +10,7 @@
     </head>
     <body>
         <div class="app-shell">
-            <!-- ============ TABS (khung ngoài cùng) ============ -->
+            <!-- ============ TABS ============ -->
             <div class="tabs-header" id="tabs-header" role="tablist">
                 <button class="tab-btn active" data-tab="todo">Todo App</button>
                 <button class="tab-btn" data-tab="slideshow">Slideshow</button>
@@ -24,7 +24,7 @@
                 <!-- TAB 1: TODO APP -->
                 <div class="tab-panel active" data-panel="todo">
                     <div class="todo-app">
-                        <!-- Khu vực thêm todo -->
+                        <!-- thêm todo -->
                         <div class="todo-input-wrapper">
                             <input
                                 type="text"
@@ -35,8 +35,8 @@
                         </div>
                         <p class="error-message" id="input-error"></p>
 
-                        <!-- Bộ lọc -->
-                        <div class="todo-filters">
+                        <!-- filter -->
+                        <div id="todo-filters">
                             <button class="filter-btn active" data-filter="all">
                                 Tất cả
                             </button>
@@ -48,19 +48,12 @@
                             </button>
                         </div>
 
-                        <!-- Danh sách todo: nơi gán event delegation -->
-                        <ul class="todo-list" id="todo-list">
-                            <!-- <li class="todo-item" data-id="...">
-                   <input type="checkbox" class="todo-checkbox" />
-                   <span class="todo-text">Nội dung</span>
-                   <button class="delete-btn">Xoá</button>
-                 </li> -->
-                        </ul>
+                        <!-- Danh sách todo -->
+                        <ul class="todo-list" id="todo-list"></ul>
                         <p class="empty-message" id="empty-message" hidden>
                             Không có todo nào
                         </p>
 
-                        <!-- Footer -->
                         <div class="todo-footer">
                             <span id="todo-count">0/0 mục đã hoàn thành</span>
                             <button id="clear-completed-btn" hidden>
