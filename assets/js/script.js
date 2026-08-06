@@ -8,20 +8,54 @@ let activePanel = $(".tab-panel.active");
 
 tabHeader.addEventListener("click", (e) => {
     const clickedTab = e.target.closest(".tab-btn");
-    if (!clickedTab || clickedTab === activeTab) return;
+    setActiveTab(clickedTab);
+});
 
-    if (activeTab) activeTab.classList.remove("active");
-    if (activePanel) activePanel.classList.remove("active");
+function setActiveTab(tab) {
+    if (!tab || tab === activeTab) return;
 
-    activeTab = clickedTab;
+    activeTab.classList.remove("active");
+    activePanel.classList.remove("active");
+
+    activeTab = tab;
     activeTab.classList.add("active");
 
     const panelId = activeTab.dataset.tab;
     activePanel = $(`.tab-panel[data-panel="${panelId}"]`);
-    if (activePanel) activePanel.classList.add("active");
+    activePanel.classList.add("active");
+}
+
+tabHeader.addEventListener("click", function (e) {
+    console.log(e.target);
+    tabHeader.classList.add("isSelect");
+    if (!tabHeader.contains(e.target)) {
+        tabHeader.classList.remove("isSelect");
+    }
 });
 
-// ==================== 2. TODO LIST LOGIC ====================
+document.addEventListener("pointerdown", (e) => {
+    if (!tabHeader.contains(e.target)) {
+        tabHeader.classList.remove("isSelect");
+    }
+});
+
+tabHeader.addEventListener("keydown", (e) => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    const tabs = $$(".tab-btn");
+
+    const currentIndex = [...tabs].findIndex((tab) =>
+        tab.classList.contains("active"),
+    );
+    const step = e.key === "ArrowLeft" ? -1 : 1;
+    const nextIndex = (currentIndex + step + tabs.length) % tabs.length;
+
+    tabs[currentIndex].classList.remove("active");
+    tabs[nextIndex].classList.add("active");
+    tabs[nextIndex].focus();
+    setActiveTab(tabs[nextIndex]);
+});
+
+// ==================== TODO LIST LOGIC ====================
 const todoList = $("#todo-list");
 const addTodoBtn = $("#add-btn");
 const todoCount = $("#todo-count");
@@ -232,18 +266,81 @@ todoList.addEventListener("input", (e) => {
 renderTodoList(todos);
 
 todoFilter.addEventListener("click", (e) => {
-    const filterBts = $$(".filter-btn");
-    filterBts.forEach((item) => item.classList.remove("active"));
-
     const btnAction = e.target.closest(".filter-btn");
+    if (!btnAction) return;
+
+    $$(".filter-btn").forEach((btn) => btn.classList.remove("active"));
+    btnAction.classList.add("active");
+
     const filter = btnAction.dataset.filter;
 
     const filteredTodos =
-        filter === "active"
-            ? todos.filter((todo) => !todo.isCompleted)
-            : filter === "completed"
-              ? todos.filter((todo) => todo.isCompleted)
-              : todos;
+        {
+            active: todos.filter((todo) => !todo.isCompleted),
+            completed: todos.filter((todo) => todo.isCompleted),
+            all: todos,
+        }[filter] ?? todos;
 
     renderTodoList(filteredTodos);
+});
+
+// ==================== 1. TABS LOGIC ====================
+const slideData = [
+    {
+        sourceData: "assets/images/img1.jpg",
+        altData: "Slide 1",
+    },
+    {
+        sourceData: "assets/images/img2.jpg",
+        altData: "Slide 2",
+    },
+    {
+        sourceData: "assets/images/img3.jpg",
+        altData: "Slide 3",
+    },
+    {
+        sourceData: "assets/images/img4.jpg",
+        altData: "Slide 4",
+    },
+    {
+        sourceData: "assets/images/img5.jpg",
+        altData: "Slide 5",
+    },
+];
+
+const sliderTrack = $("#slider-track");
+const dots = $("#carousel-dots");
+const slideCounter = $("#slide-counter");
+const preBtn = $("#prev-btn");
+const nexBtn = $("#next-btn");
+
+function loadSlides() {
+    sliderTrack.innerHTML = "";
+
+    slideData.forEach((slide) => {
+        const slideElement = document.createElement("div");
+        slideElement.className = "carousel-slide";
+
+        slideElement.innerHTML = `
+            <img src="${slide.sourceData}" alt="${slide.altData}">
+        `;
+        sliderTrack.appendChild(slideElement);
+    });
+
+    dots.innerHTML = "";
+    slideData.forEach((_, index) => {
+        const dot = document.createElement("button");
+        dot.className = `dot ${index === 0 ? "active" : ""}`;
+        dot.dataset.index = index;
+
+        dots.appendChild(dot);
+    });
+
+    slideCounter.textContent = `1 / ${slideData.length}`;
+}
+
+loadSlides();
+
+preBtn.addEventListener("click", (e) => {
+    console.log(e.target);
 });

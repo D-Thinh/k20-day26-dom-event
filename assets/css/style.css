@@ -357,105 +357,121 @@ body {
 }
 
 /* ============ SLIDESHOW ============ */
-.slider-viewport {
-    position: relative;
+
+.slideshow {
     width: 100%;
-    aspect-ratio: 16 / 8;
-    overflow: hidden;
-    border-radius: var(--radius-md);
-    background: var(--gray-100);
-    box-shadow: var(--shadow-md);
+    max-width: 900px;
+    margin: 32px auto;
+    outline: none;
 }
 
-.slide-counter {
-    position: absolute;
-    top: 12px;
-    left: 12px;
-    background: rgba(24, 24, 27, 0.6);
-    backdrop-filter: blur(4px);
-    color: #fff;
-    font-size: 11.5px;
-    font-weight: 500;
-    padding: 5px 10px;
-    border-radius: 999px;
-    z-index: 5;
+.slider-viewport {
+    position: relative;
+    overflow: hidden;
+    border-radius: 16px;
+    background: #f3f4f6;
 }
+
+/* Track */
 
 .slider-track {
     display: flex;
-    height: 100%;
-    transition: transform 420ms cubic-bezier(0.65, 0, 0.35, 1);
+    transition: transform 0.4s ease;
 }
 
-.slider-track.no-transition {
-    transition: none;
-}
+/* Slide */
 
-.slide {
+.carousel-slide {
     flex: 0 0 100%;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
 }
+
+.carousel-slide img {
+    display: block;
+    width: 100%;
+    height: 500px;
+    object-fit: cover;
+}
+
+/* Counter */
+
+.slide-counter {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    z-index: 2;
+
+    padding: 6px 12px;
+
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.6);
+
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* Prev / Next */
 
 .slider-btn {
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
+
+    width: 46px;
+    height: 46px;
+
     border: none;
-    background: rgba(255, 255, 255, 0.85);
-    backdrop-filter: blur(4px);
-    color: var(--gray-900);
-    font-size: 14px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    border-radius: 50%;
+
+    background: rgba(0, 0, 0, 0.45);
+    color: #fff;
+
     cursor: pointer;
-    z-index: 5;
-    box-shadow: var(--shadow-sm);
-    transition:
-        background var(--transition),
-        transform var(--transition);
+    transition: all 0.25s ease;
 }
 
 .slider-btn:hover {
-    background: #fff;
-    transform: translateY(-50%) scale(1.06);
+    background: rgba(0, 0, 0, 0.7);
 }
 
 .prev-btn {
-    left: 12px;
-}
-.next-btn {
-    right: 12px;
+    left: 16px;
 }
 
-.slider-dots {
+.next-btn {
+    right: 16px;
+}
+
+/* Dots */
+.carousel-dots {
     display: flex;
     justify-content: center;
-    gap: 6px;
-    margin-top: 14px;
+    align-items: center;
+    gap: 12px;
+    margin-top: 20px;
 }
 
 .dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
+    width: 8px;
+    height: 8px;
+
     border: none;
-    background: var(--gray-300);
+    border-radius: 50%;
+
+    background-color: #d1d5db;
     cursor: pointer;
-    padding: 0;
-    transition: all var(--transition);
+
+    transition: all 0.3s ease;
+}
+
+.dot:hover {
+    background-color: #9ca3af;
 }
 
 .dot.active {
-    background: var(--gray-900);
-    width: 20px;
-    border-radius: 4px;
+    width: 28px;
+    border-radius: 999px;
+    background-color: #2563eb;
 }
 
 /* ============ CONTENT TABS (spec / comment) ============ */
