@@ -1,7 +1,7 @@
 const $ = document.querySelector.bind(document);
 const $$ = document.querySelectorAll.bind(document);
 
-// ==================== 1. TABS LOGIC ====================
+//   1. TABS LOGIC
 const tabHeader = $(".tabs-header");
 let activeTab = $(".tab-btn.active");
 let activePanel = $(".tab-panel.active");
@@ -55,7 +55,7 @@ tabHeader.addEventListener("keydown", (e) => {
     setActiveTab(tabs[nextIndex]);
 });
 
-// ==================== TODO LIST LOGIC ====================
+//   TODO LIST LOGIC
 const todoList = $("#todo-list");
 const addTodoBtn = $("#add-btn");
 const todoCount = $("#todo-count");
@@ -284,7 +284,7 @@ todoFilter.addEventListener("click", (e) => {
     renderTodoList(filteredTodos);
 });
 
-// ==================== 1. TABS LOGIC ====================
+//   1. TABS LOGIC
 const slideData = [
     {
         sourceData: "assets/images/img1.jpg",
