@@ -313,19 +313,67 @@ const dots = $("#carousel-dots");
 const slideCounter = $("#slide-counter");
 const preBtn = $("#prev-btn");
 const nexBtn = $("#next-btn");
+let currentIndexSlide = 1;
+const totalSlides = slideData.length;
+const TRANSITION = "transform .4s ease";
+
+// Auto
+let autoPlayTimer = null;
+const AUTO_PLAY_DELAY = 3000;
+const slider = $("#slideshow");
+
+// Function
+function startAutoPlay() {
+    clearInterval(autoPlayTimer);
+
+    autoPlayTimer = setInterval(() => {
+        goToSlide(currentIndexSlide + 1);
+    }, AUTO_PLAY_DELAY);
+}
+
+function stopAutoPlay() {
+    clearInterval(autoPlayTimer);
+}
+
+function createSlide(slide) {
+    const slideElement = document.createElement("div");
+    slideElement.className = "carousel-slide";
+
+    slideElement.innerHTML = `
+        <img src="${slide.sourceData}" alt="${slide.altData}">
+    `;
+
+    return slideElement;
+}
+
+function updateSlideCounter() {
+    let displayIndex = currentIndexSlide;
+
+    if (currentIndexSlide === 0) {
+        displayIndex = totalSlides;
+    } else if (currentIndexSlide === totalSlides + 1) {
+        displayIndex = 1;
+    }
+
+    slideCounter.textContent = `${displayIndex} / ${totalSlides}`;
+}
+
+function updateActiveDot() {
+    const dots = $$(".dot");
+    dots.forEach((item) => item.classList.remove("active"));
+
+    const dotIndex = (currentIndexSlide - 1 + totalSlides) % totalSlides;
+    dots[dotIndex].classList.add("active");
+}
 
 function loadSlides() {
     sliderTrack.innerHTML = "";
 
+    sliderTrack.appendChild(createSlide(slideData[slideData.length - 1]));
     slideData.forEach((slide) => {
-        const slideElement = document.createElement("div");
-        slideElement.className = "carousel-slide";
-
-        slideElement.innerHTML = `
-            <img src="${slide.sourceData}" alt="${slide.altData}">
-        `;
-        sliderTrack.appendChild(slideElement);
+        sliderTrack.appendChild(createSlide(slide));
     });
+    sliderTrack.appendChild(createSlide(slideData[0]));
 
     dots.innerHTML = "";
     slideData.forEach((_, index) => {
@@ -336,11 +384,74 @@ function loadSlides() {
         dots.appendChild(dot);
     });
 
-    slideCounter.textContent = `1 / ${slideData.length}`;
+    sliderTrack.style.transform = `translateX(-${currentIndexSlide * 100}%)`;
+    updateSlideCounter();
 }
 
-loadSlides();
+function goToSlide(index) {
+    currentIndexSlide = index;
+    sliderTrack.style.transform = `translateX(-${currentIndexSlide * 100}%)`;
+}
+function jumpToSlide(index) {
+    sliderTrack.style.transition = "none";
+
+    currentIndexSlide = index;
+
+    sliderTrack.style.transform = `translateX(-${currentIndexSlide * 100}%)`;
+
+    void sliderTrack.offsetWidth;
+
+    sliderTrack.style.transition = TRANSITION;
+}
+
+function handleKeyDown(e) {
+    switch (e.key) {
+        case "ArrowLeft":
+            goToSlide(currentIndexSlide - 1);
+            break;
+
+        case "ArrowRight":
+            goToSlide(currentIndexSlide + 1);
+            break;
+    }
+}
+
+// Event
+
+slider.addEventListener("mouseenter", () => {
+    stopAutoPlay();
+});
+
+slider.addEventListener("mouseleave", () => {
+    startAutoPlay();
+});
 
 preBtn.addEventListener("click", (e) => {
-    console.log(e.target);
+    stopAutoPlay();
+    goToSlide(currentIndexSlide - 1);
+    startAutoPlay();
 });
+
+nexBtn.addEventListener("click", (e) => {
+    stopAutoPlay();
+    goToSlide(currentIndexSlide + 1);
+    startAutoPlay();
+});
+
+slider.addEventListener("keydown", handleKeyDown);
+sliderTrack.addEventListener("transitionend", function () {
+    if (currentIndexSlide === totalSlides + 1) {
+        jumpToSlide(1);
+    }
+
+    if (currentIndexSlide === 0) {
+        jumpToSlide(totalSlides);
+    }
+
+    updateSlideCounter();
+    updateActiveDot();
+});
+
+// Action
+loadSlides();
+startAutoPlay();
